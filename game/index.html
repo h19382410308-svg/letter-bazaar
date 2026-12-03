@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter Bazaar — the word market game</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: #f7ead1; color: #2b2118;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 20px; }
+  #app { max-width: 1060px; margin: 0 auto; padding: 18px 22px 40px; }
+  h1 { font-size: 52px; line-height: 1.05; margin: 10px 0 6px; color: #1e4d3b; letter-spacing: 2px; text-align: center; }
+  h2 { font-size: 21px; margin: 16px 0 6px; color: #1e4d3b; letter-spacing: 1px; }
+  .tagline { text-align: center; font-size: 21px; margin: 0 0 12px; color: #7a6a52; }
+  .howto { background: #fff8e7; border: 3px solid #d9b96a; border-radius: 16px; padding: 4px 24px 10px; font-size: 19px; line-height: 1.38; }
+  .howto li { margin: 5px 0; }
+  .big-start { display: block; margin: 16px auto 6px; padding: 14px 40px; font-size: 25px; font-weight: 800;
+    color: #fdf6e3; background: #c47f17; border: none; border-radius: 14px; cursor: pointer; letter-spacing: 1px; }
+  .big-start:hover { background: #9a6209; }
+  .ghost { display: block; margin: 12px auto; padding: 10px 22px; font-size: 18px; background: none;
+    border: 2px solid #7a6a52; border-radius: 10px; color: #7a6a52; cursor: pointer; }
+  .best { text-align: center; color: #7a6a52; font-size: 18px; }
+  .hud { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; background: #1e4d3b; color: #fdf6e3;
+    border-radius: 12px; padding: 12px 18px; font-size: 20px; }
+  .hud-title { font-weight: 800; letter-spacing: 1px; }
+  .hud-stat b { color: #ffe9a8; }
+  .coins { color: #ffe9a8; }
+  .timer { position: relative; flex: 1 1 200px; min-width: 180px; height: 30px; background: #123528;
+    border-radius: 15px; overflow: hidden; }
+  .timer-fill { height: 100%; background: #e8c96a; transition: width 0.2s linear; }
+  .timer.low .timer-fill { background: #e5534b; }
+  .timer-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #fdf6e3; text-shadow: 0 1px 2px #000; }
+  .feedback { min-height: 32px; margin: 12px 4px 0; font-size: 22px; font-weight: 700; }
+  .feedback.good { color: #1e7d46; }
+  .feedback.bad { color: #c0392b; animation: shake 0.3s; }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .shop { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
+  .tile { background: #fffdf5; border: 3px solid #b98a2f; border-radius: 12px; padding: 10px 4px 8px;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .tile:hover { background: #ffe9a8; }
+  .tile.rare { background: #ffe9a8; border-color: #c47f17; }
+  .tile-letter { font-size: 44px; font-weight: 800; line-height: 1; color: #1e4d3b; }
+  .tile-price { font-size: 16px; font-weight: 700; color: #b7791f; }
+  .tile-value { font-size: 13px; color: #7a6a52; }
+  .restock { margin-top: 10px; padding: 8px 16px; font-size: 17px; background: #fff8e7; border: 2px solid #d9b96a;
+    border-radius: 9px; cursor: pointer; color: #2b2118; }
+  .rack { display: flex; gap: 10px; }
+  .rack-tile, .rack-slot { width: 72px; height: 72px; border-radius: 12px; display: flex; align-items: center;
+    justify-content: center; font-size: 40px; font-weight: 800; }
+  .rack-tile { background: #1e4d3b; color: #fdf6e3; border: 3px solid #123528; cursor: pointer; }
+  .rack-tile.used { background: #d9c9a3; color: #7a6a52; border-color: #b98a2f; cursor: default; }
+  .rack-tile.tossable { background: #c0392b; border-color: #922b21; font-size: 30px; }
+  .rack-slot { border: 3px dashed #d9b96a; background: #fff8e7; }
+  .tray { min-height: 84px; margin-top: 6px; padding: 10px; background: #fff8e7; border: 3px solid #d9b96a;
+    border-radius: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tray-letter { width: 60px; height: 60px; border-radius: 10px; background: #c47f17; color: #fff;
+    border: none; font-size: 36px; font-weight: 800; cursor: pointer; }
+  .tray-hint { color: #7a6a52; font-size: 19px; }
+  .tray-actions { display: flex; gap: 12px; margin-top: 12px; }
+  .sell { padding: 14px 34px; font-size: 24px; font-weight: 800; color: #fff; background: #1e7d46;
+    border: none; border-radius: 12px; cursor: pointer; }
+  .sell:hover { background: #155c33; }
+  .clear { padding: 14px 22px; font-size: 20px; background: none; border: 2px solid #7a6a52;
+    border-radius: 12px; color: #7a6a52; cursor: pointer; }
+  .preview { font-size: 21px; margin: 10px 2px 0; }
+  .preview.good { color: #1e7d46; font-weight: 700; }
+  .big-line { font-size: 26px; text-align: center; }
+  .round-screen p, .over-screen p { text-align: center; font-size: 22px; }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 900px; margin: 24px auto; }
+  .stats div { background: #fff8e7; border: 2px solid #d9b96a; border-radius: 12px; padding: 14px 8px; text-align: center; }
+  .stats dt { font-size: 16px; color: #7a6a52; }
+  .stats dd { margin: 6px 0 0; font-size: 28px; font-weight: 800; color: #1e4d3b; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
